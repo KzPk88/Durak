@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Durak Club – Play with Friends</title>
+<style>
+:root {
+  --bg:#0b130e;
+  --panel:#17251b;
+  --gold:#d9b66d;
+  --text:#f4f1e8;
+  --muted:#9ba99e;
+  --green:#294d35;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:radial-gradient(ellipse at top,#263e2c,var(--bg) 70%);
+  color:var(--text);font-family:Inter,Arial,sans-serif;min-height:100vh;
+}
+header{
+  height:75px;padding:0 6%;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid #ffffff15;
+}
+.logo{font-size:21px;font-weight:900;letter-spacing:2px}
+.logo span{color:var(--gold)}
+.online{font-size:11px;color:#8bd5a0;letter-spacing:1px}
+main{max-width:950px;margin:auto;padding:35px 20px}
+.screen{display:none;animation:fade .3s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hero{text-align:center;padding:80px 10px}
+.eyebrow{font-size:11px;letter-spacing:3px;color:var(--gold)}
+h1{font-size:clamp(43px,9vw,78px);line-height:1.04;letter-spacing:-3px;margin:20px 0}
+h1 span{color:var(--gold)}
+p{color:var(--muted);line-height:1.7}
+.actions{max-width:360px;margin:35px auto;display:grid;gap:13px}
+button{
+  cursor:pointer;border:0;border-radius:12px;padding:16px 22px;
+  font-weight:800;font-size:14px;transition:.2s;
+}
+button:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.primary{background:var(--gold);color:#182116}
+.secondary{background:#263b2b;color:white;border:1px solid #ffffff20}
+.panel{
+  background:#17251bf2;border:1px solid #ffffff18;border-radius:22px;
+  padding:30px;max-width:520px;margin:25px auto;
+  box-shadow:0 25px 80px #0005;
+}
+.panel h2{font-size:29px;margin:15px 0 25px}
+.back{background:none;color:var(--muted);padding:5px 0}
+input,select{
+  width:100%;padding:16px;margin:10px 0 17px;
+  border-radius:10px;border:1px solid #ffffff20;
+  background:#0d1710;color:white;font-size:15px;outline:none;
+}
+label{font-size:12px;color:var(--muted)}
+.full{width:100%;margin-top:12px}
+.room-code{
+  background:#0e1911;border-radius:15px;padding:22px;
+  text-align:center;margin:20px 0;
+}
+.room-code small{color:var(--muted);letter-spacing:2px}
+.room-code h1{font-size:38px;color:var(--gold);letter-spacing:8px;margin:15px}
+.player{
+  display:flex;align-items:center;justify-content:space-between;
+  background:#24382a;padding:15px;border-radius:11px;margin:9px 0;
+}
+.status{color:#8ed49e;font-size:12px}
+.status.wait{color:#e4bd70}
+.notice{color:var(--muted);font-size:12px;text-align:center;margin-top:15px}
+.table{
+  background:radial-gradient(ellipse,#326344,#183b27);
+  border:9px solid #583d27;border-radius:50%;
+  min-height:230px;display:flex;align-items:center;
+  justify-content:center;flex-wrap:wrap;padding:25px;
+  box-shadow:inset 0 0 40px #0005;
+}
+.playing-card{
+  width:64px;height:95px;border-radius:8px;background:#fff;
+  color:#222;display:flex;align-items:center;justify-content:center;
+  font-size:26px;margin:5px;cursor:pointer;box-shadow:0 5px 12px #0005;
+  transition:.2s;
+}
+.playing-card:hover{transform:translateY(-14px)}
+.red{color:#c72c35}
+.hand{text-align:center;margin:20px 0}
+.hand .playing-card{display:inline-flex}
+.game-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.hidden{display:none!important}
+#toast{
+  position:fixed;bottom:25px;left:50%;transform:translateX(-50%);
+  background:#263b2b;border:1px solid var(--gold);padding:13px 20px;
+  border-radius:12px;display:none;z-index:10;
+}
+@media(max-width:600px){
+ header{padding:0 18px}
+ main{padding:20px 12px}
+ .hero{padding:65px 5px}
+ .panel{padding:22px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">♠ DURAK <span>CLUB</span></div>
+  <div class="online">● ONLINE GAME</div>
+</header>
+
+<main>
+
+<section id="home" class="screen active">
+  <div class="hero">
+    <div class="eyebrow">THE ULTIMATE CARD GAME</div>
+    <h1>WER WIRD<br><span>DER LETZTE?</span></h1>
+    <p>Erstelle deinen eigenen Raum und spiele Durak mit deinen Freunden.</p>
+    <div class="actions">
+      <button class="primary" onclick="show('create')">＋ SPIEL ERSTELLEN</button>
+      <button class="secondary" onclick="show('join')">SPIEL BEITRETEN</button>
+    </div>
+    <div class="eyebrow">PRIVATE ROOMS · FRIENDS ONLY</div>
+  </div>
+</section>
+
+<section id="create" class="screen">
+ <div class="panel">
+  <button class="back" onclick="show('home')">← Zurück</button>
+  <h2>Spiel erstellen</h2>
+  <label>DEIN NAME</label>
+  <input id="hostName" maxlength="20" placeholder="Wie heißt du?">
+  <label>SPIELMODUS</label>
+  <select id="mode">
+   <option value="classic">Klassisches Durak</option>
+   <option value="schiebe">Schiebe-Durak</option>
+  </select>
+  <button class="primary full" onclick="createRoom()">RAUM ERSTELLEN</button>
+ </div>
+</section>
+
+<section id="join" class="screen">
+ <div class="panel">
+  <button class="back" onclick="show('home')">← Zurück</button>
+  <h2>Spiel beitreten</h2>
+  <label>DEIN NAME</label>
+  <input id="joinName" maxlength="20" placeholder="Dein Spielername">
+  <label>RAUMCODE</label>
+  <input id="joinCode" maxlength="6" placeholder="z.B. A82K9D">
+  <button class="primary full" onclick="joinRoom()">BEITRETEN</button>
+ </div>
+</section>
+
+<section id="lobby" class="screen">
+ <div class="panel">
+  <div class="eyebrow">PRIVATE GAME ROOM</div>
+  <h2>Deine Lobby</h2>
+  <div class="room-code">
+   <small>DEIN EINLADUNGSCODE</small>
+   <h1 id="codeDisplay">------</h1>
+   <button class="secondary" onclick="copyCode()">CODE KOPIEREN</button>
+  </div>
+  <h3>Spieler im Raum</h3>
+  <div id="playerList"></div>
+  <p id="modeDisplay"></p>
+  <button class="primary full" id="readyBtn" onclick="ready()">BEREIT MACHEN</button>
+  <button class="secondary full hidden" id="startBtn" onclick="startGame()">SPIEL STARTEN →</button>
+  <div class="notice">Der Spielleiter kann das Spiel starten, sobald alle bereit sind.</div>
+ </div>
+</section>
+
+<section id="game" class="screen">
+ <div class="panel" style="max-width:700px">
+  <div class="eyebrow">DURAK CLUB · GAME</div>
+  <h2>Der Spieltisch</h2>
+  <div id="gameInfo" class="notice">Dein Zug</div>
+  <div class="table" id="table">
+   <div style="text-align:center;color:#ffffff99">SPIELFELD</div>
+  </div>
+  <h3 style="text-align:center">Deine Karten</h3>
+  <div class="hand" id="hand"></div>
+  <div class="game-actions">
+   <button class="primary" onclick="draw()">KARTEN ZIEHEN</button>
+   <button class="secondary" onclick="pass()">WEITERGEBEN</button>
+  </div>
+ </div>
+</section>
+
+<section id="result" class="screen">
+ <div class="hero">
+  <div class="eyebrow">GAME OVER</div>
+  <h1 id="resultTitle">VICTORY!</h1>
+  <p id="resultText">Das Spiel ist beendet.</p>
+  <button class="primary" onclick="show('home')">ZUR STARTSEITE</button>
+ </div>
+</section>
+
+</main>
+<div id="toast"></div>
+
+<script>
+let roomCode="";
+let myName="";
+let isHost=false;
+let isReady=false;
+let gameMode="classic";
+let cards=[];
+let played=[];
+
+function show(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+}
+
+function toast(msg){
+ const t=document.getElementById("toast");
+ t.textContent=msg;t.style.display="block";
+ setTimeout(()=>t.style.display="none",2500);
+}
+
+function generateCode(){
+ return Math.random().toString(36).substring(2,8).toUpperCase();
+}
+
+function createRoom(){
+ myName=document.getElementById("hostName").value.trim();
+ gameMode=document.getElementById("mode").value;
+ if(!myName)return toast("Bitte gib deinen Namen ein.");
+ roomCode=generateCode();
+ isHost=true;
+ isReady=true;
+ const room={
+  code:roomCode,host:myName,mode:gameMode,
+  players:[{name:myName,ready:true}]
+ };
+ sessionStorage.setItem("durakRoom",JSON.stringify(room));
+ openLobby(room);
+}
+
+function joinRoom(){
+ myName=document.getElementById("joinName").value.trim();
+ const code=document.getElementById("joinCode").value.trim().toUpperCase();
+ if(!myName||!code)return toast("Bitte alle Felder ausfüllen.");
+ const room=JSON.parse(sessionStorage.getItem("durakRoom")||"null");
+ if(!room||room.code!==code){
+  return toast("Raum nicht gefunden. Dies ist aktuell eine lokale Demo.");
+ }
+ if(room.players.some(p=>p.name.toLowerCase()===myName.toLowerCase()))
+  return toast("Name bereits vergeben.");
+ room.players.push({name:myName,ready:false});
+ sessionStorage.setItem("durakRoom",JSON.stringify(room));
+ roomCode=code;isHost=false;isReady=false;
+ openLobby(room);
+}
+
+function openLobby(room){
+ show("lobby");
+ document.getElementById("codeDisplay").textContent=room.code;
+ document.getElementById("modeDisplay").textContent=
+  "Spielmodus: "+(room.mode==="schiebe"?"Schiebe-Durak":"Klassisches Durak");
+ renderPlayers(room);
+}
+
+function renderPlayers(room){
+ document.getElementById("playerList").innerHTML=room.players.map(p=>
+  `<div class="player"><b>${escapeText(p.name)}</b>
+  <span class="status ${p.ready?"":"wait"}">${p.ready?"✓ Bereit":"Wartet ..."}</span></div>`
+ ).join("");
+ document.getElementById("readyBtn").classList.toggle("hidden",isHost);
+ const start=document.getElementById("startBtn");
+ start.classList.toggle("hidden",!isHost);
+ start.disabled=!room.players.every(p=>p.ready)||room.players.length<2;
+ start.style.opacity=start.disabled?".4":"1";
+}
+
+function escapeText(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function ready(){
+ const room=JSON.parse(sessionStorage.getItem("durakRoom"));
+ const player=room.players.find(p=>p.name===myName);
+ if(!player)return;
+ player.ready=!player.ready;
+ isReady=player.ready;
+ sessionStorage.setItem("durakRoom",JSON.stringify(room));
+ document.getElementById("readyBtn").textContent=isReady?"BEREIT ✓":"BEREIT MACHEN";
+ renderPlayers(room);
+}
+
+function copyCode(){
+ navigator.clipboard.writeText(roomCode).then(()=>toast("Code kopiert!"));
+}
+
+function startGame(){
+ const room=JSON.parse(sessionStorage.getItem("durakRoom"));
+ if(!room||!room.players.every(p=>p.ready)||room.players.length<2)
+  return toast("Alle Spieler müssen bereit sein.");
+ toast("Demo-Spiel gestartet!");
+ show("game");
+ newDeck();
+ renderHand();
+}
+
+function newDeck(){
+ const suits=["♠","♥","♦","♣"];
+ const values=["6","7","8","9","10","J","Q","K","A"];
+ cards=[];
+ let count=36;
+ for(let i=0;i<count;i++){
+  cards.push({id:i,value:values[i%9],suit:suits[Math.floor(i/9)]});
+ }
+ cards.sort(()=>Math.random()-.5);
+ cards=cards.splice(0,6);
+ played=[];
+}
+
+function renderHand(){
+ document.getElementById("hand").innerHTML=cards.map(c=>
+  `<button class="playing-card ${c.suit==="♥"||c.suit==="♦"?"red":""}" onclick="play(${c.id})">${c.value}${c.suit}</button>`
+ ).join("");
+}
+
+function play(id){
+ const card=cards.find(c=>c.id===id);
+ if(!card)return;
+ cards=cards.filter(c=>c.id!==id);
+ played.push(card);
+ document.getElementById("table").innerHTML=played.map(c=>
+  `<div class="playing-card ${c.suit==="♥"||c.suit==="♦"?"red":""}">${c.value}${c.suit}</div>`
+ ).join("");
+ document.getElementById("gameInfo").textContent="Karte gespielt!";
+ renderHand();
+ if(cards.length===0)finish(true);
+}
+
+function draw(){
+ toast("Demo: Nachziehstapel wird später mit den echten Spielregeln verbunden.");
+}
+
+function pass(){
+ toast("Zug weitergegeben.");
+}
+
+function finish(win){
+ show("result");
+ document.getElementById("resultTitle").textContent=win?"VICTORY!":"DURAK!";
+ document.getElementById("resultText").textContent=win?
+ "Du hast alle Karten abgelegt! 🎉":"Das Spiel ist beendet.";
+}
+</script>
+</body>
+</html>
